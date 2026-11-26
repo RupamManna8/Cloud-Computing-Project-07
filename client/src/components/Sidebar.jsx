@@ -13,7 +13,7 @@ import {
 import { useAuth } from '../context/AuthContext.jsx';
 import { formatBytes } from '../utils/formatters.js';
 
-export const Sidebar = () => {
+export const Sidebar = ({ mobile = false, onNavigate }) => {
   const { user, stats, logout } = useAuth();
   const navigate = useNavigate();
 
@@ -31,7 +31,7 @@ export const Sidebar = () => {
   ];
 
   return (
-    <aside className="w-64 border-r border-surface-border bg-white flex flex-col h-screen sticky top-0 shrink-0">
+    <aside className={`${mobile ? 'w-[280px]' : 'w-64'} border-r border-surface-border bg-white flex flex-col h-screen sticky top-0 shrink-0`}>
       {/* Brand Header */}
       <div className="p-6 border-b border-surface-border flex items-center justify-between">
         <NavLink to="/dashboard" className="flex items-center gap-2.5 group">
@@ -58,6 +58,7 @@ export const Sidebar = () => {
             <NavLink
               key={item.path}
               to={item.path}
+              onClick={onNavigate}
               className={({ isActive }) =>
                 `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                   isActive

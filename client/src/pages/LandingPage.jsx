@@ -28,12 +28,12 @@ export const LandingPage = () => {
     <div className="min-h-screen bg-background text-charcoal flex flex-col">
       {/* Navigation Bar */}
       <header className="border-b border-surface-border bg-white sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 sm:gap-4 shrink-0">
             <div className="w-8 h-8 rounded-lg bg-accent text-white flex items-center justify-center font-bold shadow-sm">
               <Layers className="w-4 h-4 stroke-[2.5]" />
             </div>
-            <span className="font-bold text-xl tracking-tight text-charcoal">PixelForge</span>
+            <span className="font-bold text-lg sm:text-xl tracking-tight text-charcoal truncate">PixelForge</span>
           </div>
 
           <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-muted">
@@ -67,7 +67,7 @@ export const LandingPage = () => {
                 </Link>
                 <Link
                   to="/register"
-                  className="px-4 py-2 bg-accent hover:bg-accent-hover text-white text-sm font-semibold rounded-lg shadow-sm transition-colors"
+                  className="px-3 sm:px-4 py-2 bg-accent hover:bg-accent-hover text-white text-xs sm:text-sm font-semibold rounded-lg shadow-sm transition-colors whitespace-nowrap"
                 >
                   Get Started
                 </Link>
@@ -78,8 +78,8 @@ export const LandingPage = () => {
       </header>
 
       {/* Hero Section */}
-      <section className="py-16 md:py-24 border-b border-surface-border bg-white">
-        <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+      <section className="py-10 sm:py-16 md:py-24 border-b border-surface-border bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-12 items-center">
           {/* Left Column: Headline and CTAs */}
           <div className="lg:col-span-6 space-y-6">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent/10 border border-accent/20 text-accent text-xs font-mono-tech uppercase tracking-widest font-semibold">
@@ -87,7 +87,7 @@ export const LandingPage = () => {
               Cloud Image Workspace
             </div>
 
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-charcoal leading-[1.1]">
+            <h1 className="text-[2.125rem] sm:text-[3.25rem] lg:text-[4.25rem] font-extrabold tracking-tight text-charcoal leading-[1.1]">
               Your images. <br />
               <span className="text-accent underline decoration-lavender decoration-4 underline-offset-8">
                 Refined
@@ -104,7 +104,7 @@ export const LandingPage = () => {
             <div className="pt-2 flex flex-wrap items-center gap-4">
               <Link
                 to={user ? '/dashboard' : '/register'}
-                className="px-6 py-3.5 bg-accent hover:bg-accent-hover text-white text-sm font-bold rounded-lg shadow-md transition-all flex items-center gap-2"
+                className="w-full sm:w-[210px] px-6 py-3.5 bg-accent hover:bg-accent-hover text-white text-sm font-bold rounded-lg shadow-md transition-all flex items-center justify-center gap-2"
               >
                 <span>Start Processing Free</span>
                 <ArrowRight className="w-4 h-4 stroke-[2.5]" />
@@ -112,13 +112,13 @@ export const LandingPage = () => {
 
               <a
                 href="#features"
-                className="px-6 py-3.5 bg-surface border border-surface-border hover:border-muted text-charcoal text-sm font-semibold rounded-lg transition-colors"
+                className="w-full sm:w-[210px] px-6 py-3.5 bg-surface border border-surface-border hover:border-muted text-charcoal text-sm font-semibold rounded-lg transition-colors flex items-center justify-center"
               >
                 Explore Features
               </a>
             </div>
 
-            <div className="pt-4 flex items-center gap-6 text-xs text-muted font-mono-tech">
+            <div className="pt-4 flex flex-wrap items-center gap-x-4 gap-y-2 sm:gap-6 text-xs text-muted font-mono-tech">
               <span className="flex items-center gap-1.5">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600" /> Presigned S3 URLs
               </span>
@@ -133,8 +133,8 @@ export const LandingPage = () => {
 
           {/* Right Column: Interactive Studio Preview */}
           <div className="lg:col-span-6">
-            <div className="bg-surface rounded-2xl border border-surface-border p-4 shadow-card">
-              <div className="flex items-center justify-between pb-3 mb-3 border-b border-surface-border text-xs">
+            <div className="bg-surface rounded-2xl border border-surface-border p-3 sm:p-4 shadow-card">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-surface-border text-xs">
                 <div className="flex items-center gap-2">
                   <span className="w-2.5 h-2.5 rounded-full bg-red-400" />
                   <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
@@ -150,7 +150,7 @@ export const LandingPage = () => {
               </div>
 
               {/* Live Interactive Before / After Slider */}
-              <div className="h-80 w-full overflow-hidden rounded-lg">
+              <div className="h-56 sm:h-72 md:h-80 w-full overflow-hidden rounded-lg">
                 <BeforeAfterSlider
                   beforeImage={demoOriginal}
                   afterImage={demoProcessed}
@@ -161,7 +161,7 @@ export const LandingPage = () => {
               </div>
 
               {/* Technical Metadata Footer */}
-              <div className="mt-3 pt-3 border-t border-surface-border grid grid-cols-4 gap-2 text-center">
+              <div className="mt-3 pt-3 border-t border-surface-border grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
                 <div className="bg-white p-2 rounded border border-surface-border">
                   <span className="block text-[10px] text-muted font-mono-tech uppercase">Format</span>
                   <span className="text-xs font-bold text-charcoal font-mono-tech">WebP</span>
@@ -185,8 +185,8 @@ export const LandingPage = () => {
       </section>
 
       {/* Feature Highlights */}
-      <section id="features" className="py-20 bg-background">
-        <div className="max-w-7xl mx-auto px-6">
+      <section id="features" className="py-12 sm:py-16 md:py-20 bg-background">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="max-w-2xl mb-16">
             <span className="text-xs font-mono-tech uppercase tracking-widest text-accent font-semibold block mb-2">
               Capabilities
@@ -235,7 +235,7 @@ export const LandingPage = () => {
             </div>
 
             <div className="p-6 bg-white border border-surface-border rounded-xl space-y-3">
-              <div className="w-10 h-10 rounded-lg bg-charcoal text-white flex items-center justify-center">
+              <div className="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
                 <HardDrive className="w-5 h-5 text-accent" />
               </div>
               <h3 className="text-base font-bold text-charcoal">Secure Cloud S3</h3>
@@ -249,8 +249,8 @@ export const LandingPage = () => {
       </section>
 
       {/* Workflow Section */}
-      <section id="workflow" className="py-20 bg-white border-y border-surface-border">
-        <div className="max-w-7xl mx-auto px-6">
+      <section id="workflow" className="py-12 sm:py-16 md:py-20 bg-white border-y border-surface-border">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="text-center max-w-xl mx-auto mb-16">
             <span className="text-xs font-mono-tech uppercase tracking-widest text-accent font-semibold block mb-2">
               End-to-End Pipeline
@@ -260,7 +260,7 @@ export const LandingPage = () => {
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-8 relative">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 relative">
             <div className="space-y-3">
               <span className="text-2xl font-mono-tech font-extrabold text-accent">01</span>
               <h4 className="text-base font-bold text-charcoal">Upload Direct to S3</h4>
@@ -302,8 +302,8 @@ export const LandingPage = () => {
 
       {/* Architecture Section */}
       <section id="stack" className="py-16 bg-background">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="p-8 bg-surface rounded-2xl border border-surface-border flex flex-col md:flex-row items-center justify-between gap-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+          <div className="p-5 sm:p-8 bg-surface rounded-2xl border border-surface-border flex flex-col md:flex-row md:items-center md:justify-between gap-6 sm:gap-8">
             <div className="space-y-2 max-w-xl">
               <h3 className="text-xl font-bold text-charcoal">Modern Full-Stack Cloud Architecture</h3>
               <p className="text-sm text-muted">
@@ -313,7 +313,7 @@ export const LandingPage = () => {
             </div>
             <Link
               to="/register"
-              className="px-6 py-3 bg-charcoal hover:bg-charcoal-light text-white text-sm font-semibold rounded-lg shrink-0 transition-colors"
+              className="w-full md:w-auto px-6 py-3 bg-charcoal hover:bg-charcoal-light text-white text-sm font-semibold rounded-lg shrink-0 transition-colors text-center"
             >
               Launch Studio Workspace
             </Link>
@@ -323,12 +323,12 @@ export const LandingPage = () => {
 
       {/* Footer */}
       <footer className="mt-auto py-10 bg-white border-t border-surface-border text-xs text-muted">
-        <div className="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
             <span className="font-bold text-charcoal">PixelForge</span>
             <span>&copy; {new Date().getFullYear()} Cloud Computing Project. All rights reserved.</span>
           </div>
-          <div className="flex items-center gap-6 font-mono-tech">
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 sm:gap-6 font-mono-tech">
             <span>Node.js + Express</span>
             <span>MongoDB + Mongoose</span>
             <span>Amazon S3</span>

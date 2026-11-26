@@ -16,7 +16,6 @@ import {
 } from 'lucide-react';
 import {
   fetchImages,
-  fetchImageById,
   processImage,
   fetchProcessedDownloadUrl,
 } from '../services/imageService.js';
@@ -79,7 +78,7 @@ export const ProcessingStudio = () => {
 
   const handleSelectImage = async (img) => {
     setSelectedImage(img);
-    setProcessedResult(null);
+    invalidateProcessedResult();
     setError('');
     setSuccessMsg('');
 
@@ -94,20 +93,11 @@ export const ProcessingStudio = () => {
 
     // Default target format to webp if original is jpeg/png
     setFormat(img.originalFormat === 'webp' ? 'jpeg' : 'webp');
-
-    // Fetch existing processed variants if any
-    try {
-      const detailed = await fetchImageById(img._id);
-      if (detailed.processedVariants && detailed.processedVariants.length > 0) {
-        setProcessedResult(detailed.processedVariants[0]);
-      }
-    } catch (e) {
-      // ignore
-    }
   };
 
   // Aspect ratio synchronization
   const handleWidthChange = (val) => {
+    invalidateProcessedResult();
     setWidth(val);
     if (
       maintainAspectRatio &&
@@ -121,6 +111,7 @@ export const ProcessingStudio = () => {
   };
 
   const handleHeightChange = (val) => {
+    invalidateProcessedResult();
     setHeight(val);
     if (
       maintainAspectRatio &&
@@ -136,6 +127,7 @@ export const ProcessingStudio = () => {
   // Execute Sharp Processing
   const handleProcess = async () => {
     if (!selectedImage) return;
+    invalidateProcessedResult();
     setProcessing(true);
     setError('');
     setSuccessMsg('');
@@ -162,6 +154,15 @@ export const ProcessingStudio = () => {
       setProcessing(false);
     }
   };
+
+  const invalidateProcessedResult = () => {
+    setProcessedResult(null);
+    setSuccessMsg('');
+  };
+
+  useEffect(() => {
+    invalidateProcessedResult();
+  }, [width, height, maintainAspectRatio, fit, format, quality, selectedImage]);
 
   if (loadingImages) {
     return (
@@ -364,7 +365,10 @@ export const ProcessingStudio = () => {
                 <button
                   key={fmt}
                   type="button"
-                  onClick={() => setFormat(fmt)}
+                  onClick={() => {
+                    invalidateProcessedResult();
+                    setFormat(fmt);
+                  }}
                   className={`py-2 px-3 text-xs font-mono-tech font-bold rounded-lg border transition-all ${
                     format === fmt
                       ? 'bg-accent text-white border-accent shadow-sm'
@@ -394,7 +398,10 @@ export const ProcessingStudio = () => {
                 <input
                   type="checkbox"
                   checked={maintainAspectRatio}
-                  onChange={(e) => setMaintainAspectRatio(e.target.checked)}
+                  onChange={(e) => {
+                    invalidateProcessedResult();
+                    setMaintainAspectRatio(e.target.checked);
+                  }}
                   className="rounded text-accent focus:ring-accent"
                 />
                 <span>Lock Aspect Ratio</span>
@@ -447,7 +454,10 @@ export const ProcessingStudio = () => {
                   <button
                     key={mode.id}
                     type="button"
-                    onClick={() => setFit(mode.id)}
+                    onClick={() => {
+                      invalidateProcessedResult();
+                      setFit(mode.id);
+                    }}
                     className={`py-1.5 px-2 text-xs font-mono-tech rounded border transition-all ${
                       fit === mode.id
                         ? 'bg-charcoal text-white border-charcoal font-bold'
@@ -477,7 +487,10 @@ export const ProcessingStudio = () => {
               min="10"
               max="100"
               value={quality}
-              onChange={(e) => setQuality(Number(e.target.value))}
+              onChange={(e) => {
+                invalidateProcessedResult();
+                setQuality(Number(e.target.value));
+              }}
               className="w-full accent-accent cursor-pointer"
             />
 

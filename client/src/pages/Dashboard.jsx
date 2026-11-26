@@ -40,7 +40,7 @@ export const Dashboard = () => {
   return (
     <div className="space-y-8">
       {/* Welcome Heading Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-surface-border">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-surface-border">
         <div>
           <h2 className="text-2xl font-bold tracking-tight text-charcoal">
             Welcome back, {user?.name || 'Creator'}
@@ -50,10 +50,10 @@ export const Dashboard = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto">
           <Link
             to="/upload"
-            className="px-4 py-2.5 bg-accent hover:bg-accent-hover text-white text-xs font-bold rounded-lg shadow-sm transition-colors flex items-center gap-2"
+            className="px-4 py-2.5 bg-accent hover:bg-accent-hover text-white text-xs font-bold rounded-lg shadow-sm transition-colors flex items-center justify-center gap-2 sm:w-auto"
           >
             <UploadCloud className="w-4 h-4 stroke-[2.5]" />
             <span>Upload Image</span>
@@ -61,7 +61,7 @@ export const Dashboard = () => {
 
           <Link
             to="/studio"
-            className="px-4 py-2.5 bg-white border border-surface-border hover:border-charcoal text-charcoal text-xs font-semibold rounded-lg transition-colors flex items-center gap-2"
+            className="px-4 py-2.5 bg-white border border-surface-border hover:border-charcoal text-charcoal text-xs font-semibold rounded-lg transition-colors flex items-center justify-center gap-2 sm:w-auto"
           >
             <SlidersHorizontal className="w-4 h-4 text-accent" />
             <span>Open Studio</span>
@@ -117,7 +117,7 @@ export const Dashboard = () => {
       {/* Quick Upload Drop Area Callout */}
       <div
         onClick={() => navigate('/upload')}
-        className="p-8 border-2 border-dashed border-surface-border hover:border-accent rounded-2xl bg-white hover:bg-surface/60 transition-all cursor-pointer flex flex-col items-center justify-center text-center group"
+        className="p-5 sm:p-8 border-2 border-dashed border-surface-border hover:border-accent rounded-2xl bg-white hover:bg-surface/60 transition-all cursor-pointer flex flex-col items-center justify-center text-center group"
       >
         <div className="w-12 h-12 rounded-full bg-accent/10 text-accent flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
           <UploadCloud className="w-6 h-6 stroke-[2]" />
@@ -141,7 +141,7 @@ export const Dashboard = () => {
 
       {/* Recent Images Section */}
       <div className="space-y-4">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <h3 className="text-lg font-bold text-charcoal">Recent Uploads</h3>
             <span className="text-xs font-mono-tech text-muted px-2 py-0.5 bg-surface border border-surface-border rounded">
@@ -218,7 +218,7 @@ export const Dashboard = () => {
                     </div>
                   </div>
 
-                  <div className="pt-3 mt-3 border-t border-surface-border flex items-center justify-between">
+                  <div className="pt-3 mt-3 border-t border-surface-border flex flex-wrap items-center justify-between gap-2">
                     <span className="text-[11px] text-muted">{formatDate(img.createdAt)}</span>
                     <Link
                       to={`/studio?imageId=${img._id}`}
