@@ -27,19 +27,22 @@ import { useAuth } from '../context/AuthContext.jsx';
 export const ProcessingStudio = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { refreshAuth } = useAuth();
+  const { user, refreshAuth } = useAuth();
+  const userPrefs = user?.preferences || {};
 
   const [images, setImages] = useState([]);
   const [selectedImage, setSelectedImage] = useState(null);
   const [loadingImages, setLoadingImages] = useState(true);
 
-  // Studio Controls State
+  // Studio Controls State (initialized from user's saved settings)
   const [width, setWidth] = useState('');
   const [height, setHeight] = useState('');
-  const [maintainAspectRatio, setMaintainAspectRatio] = useState(true);
-  const [fit, setFit] = useState('cover');
-  const [format, setFormat] = useState('webp');
-  const [quality, setQuality] = useState(80);
+  const [maintainAspectRatio, setMaintainAspectRatio] = useState(
+    userPrefs.maintainAspectRatio !== undefined ? userPrefs.maintainAspectRatio : true
+  );
+  const [fit, setFit] = useState(userPrefs.defaultFit || 'cover');
+  const [format, setFormat] = useState(userPrefs.defaultFormat || 'webp');
+  const [quality, setQuality] = useState(userPrefs.defaultQuality || 80);
 
   // Processing Result State
   const [processing, setProcessing] = useState(false);
@@ -91,8 +94,12 @@ export const ProcessingStudio = () => {
       setHeight('');
     }
 
-    // Default target format to webp if original is jpeg/png
-    setFormat(img.originalFormat === 'webp' ? 'jpeg' : 'webp');
+    // Apply user's preferred default output format (fallback away from identical webp if preferred)
+    if (user?.preferences?.defaultFormat) {
+      setFormat(user.preferences.defaultFormat);
+    } else {
+      setFormat(img.originalFormat === 'webp' ? 'jpeg' : 'webp');
+    }
   };
 
   // Aspect ratio synchronization

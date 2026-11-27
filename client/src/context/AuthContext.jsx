@@ -77,6 +77,37 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const syncUserState = (updatedUser, token) => {
+    if (token) {
+      localStorage.setItem('pixelforge_token', token);
+    }
+    if (updatedUser) {
+      setUser(updatedUser);
+      localStorage.setItem('pixelforge_user', JSON.stringify(updatedUser));
+    }
+  };
+
+  const updateProfile = async ({ name, email }) => {
+    const res = await api.put('/auth/profile', { name, email });
+    if (res.data.success) {
+      syncUserState(res.data.user, res.data.token);
+    }
+    return res.data;
+  };
+
+  const updatePassword = async ({ currentPassword, newPassword }) => {
+    const res = await api.put('/auth/password', { currentPassword, newPassword });
+    return res.data;
+  };
+
+  const updatePreferences = async (preferences) => {
+    const res = await api.put('/auth/preferences', preferences);
+    if (res.data.success) {
+      syncUserState(res.data.user);
+    }
+    return res.data;
+  };
+
   return (
     <AuthContext.Provider
       value={{
@@ -86,6 +117,9 @@ export const AuthProvider = ({ children }) => {
         login,
         register,
         logout,
+        updateProfile,
+        updatePassword,
+        updatePreferences,
         refreshAuth: checkAuth,
       }}
     >

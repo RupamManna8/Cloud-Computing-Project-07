@@ -33,7 +33,8 @@ export const presignUpload = async (req, res, next) => {
     const key = `users/${userId}/originals/${imageId}/${sanitizedFilename}`;
 
     const contentType = `image/${format === 'jpg' ? 'jpeg' : format}`;
-    const { uploadUrl, isDirectS3 } = await generatePresignedUploadUrl(key, contentType, 300);
+    const expiresIn = req.user.preferences?.presignExpirySeconds || 300;
+    const { uploadUrl, isDirectS3 } = await generatePresignedUploadUrl(key, contentType, expiresIn);
 
     // Create pending image record
     const image = await Image.create({
@@ -204,8 +205,9 @@ export const getImageById = async (req, res, next) => {
       return res.status(404).json({ success: false, message: 'Image not found.' });
     }
 
+    const downloadExpiry = req.user.preferences?.presignExpirySeconds || 300;
     const previewUrl = await generatePreviewUrl(image.originalKey);
-    const downloadUrl = await generatePresignedDownloadUrl(image.originalKey, image.originalFilename);
+    const downloadUrl = await generatePresignedDownloadUrl(image.originalKey, image.originalFilename, downloadExpiry);
 
     const processedImages = await ProcessedImage.find({ imageId: image._id }).sort({ createdAt: -1 });
 
@@ -215,7 +217,8 @@ export const getImageById = async (req, res, next) => {
         previewUrl: await generatePreviewUrl(proc.outputKey),
         downloadUrl: await generatePresignedDownloadUrl(
           proc.outputKey,
-          `processed_${path.parse(image.originalFilename).name}.${proc.outputFormat}`
+          `processed_${path.parse(image.originalFilename).name}.${proc.outputFormat}`,
+          downloadExpiry
         ),
       }))
     );
@@ -290,8 +293,9 @@ export const processImage = async (req, res, next) => {
     image.status = 'completed';
     await image.save();
 
+    const downloadExpiry = req.user.preferences?.presignExpirySeconds || 300;
     const previewUrl = await generatePreviewUrl(outputKey);
-    const downloadUrl = await generatePresignedDownloadUrl(outputKey, processedFilename);
+    const downloadUrl = await generatePresignedDownloadUrl(outputKey, processedFilename, downloadExpiry);
 
     res.status(201).json({
       success: true,
@@ -361,7 +365,8 @@ export const getDownloadUrl = async (req, res, next) => {
       return res.status(404).json({ success: false, message: 'Image not found.' });
     }
 
-    const downloadUrl = await generatePresignedDownloadUrl(image.originalKey, image.originalFilename);
+    const downloadExpiry = req.user.preferences?.presignExpirySeconds || 300;
+    const downloadUrl = await generatePresignedDownloadUrl(image.originalKey, image.originalFilename, downloadExpiry);
 
     res.status(200).json({
       success: true,
@@ -390,7 +395,8 @@ export const getProcessedDownloadUrl = async (req, res, next) => {
       ? path.parse(processed.imageId.originalFilename).name
       : 'image';
     const downloadFilename = `${baseName}_processed.${processed.outputFormat}`;
-    const downloadUrl = await generatePresignedDownloadUrl(processed.outputKey, downloadFilename);
+    const downloadExpiry = req.user.preferences?.presignExpirySeconds || 300;
+    const downloadUrl = await generatePresignedDownloadUrl(processed.outputKey, downloadFilename, downloadExpiry);
 
     res.status(200).json({
       success: true,

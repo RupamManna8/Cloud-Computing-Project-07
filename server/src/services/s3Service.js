@@ -4,6 +4,7 @@ import {
   DeleteObjectCommand,
   DeleteObjectsCommand,
   HeadObjectCommand,
+  HeadBucketCommand,
 } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import fs from 'fs';
@@ -171,6 +172,43 @@ export const deleteObject = async (key) => {
   } catch (error) {
     console.warn(`[s3Service] DeleteObject warning for ${key}: ${error.message}`);
     return false;
+  }
+};
+
+/**
+ * Check S3 bucket connectivity and configuration status
+ */
+export const checkS3Health = async () => {
+  const hasCredentials = Boolean(
+    process.env.AWS_ACCESS_KEY_ID && process.env.AWS_SECRET_ACCESS_KEY
+  );
+  if (!hasCredentials) {
+    return {
+      status: 'local-fallback',
+      connected: false,
+      configured: false,
+      message: 'AWS credentials not configured; using resilient local cache',
+    };
+  }
+
+  try {
+    await s3Client.send(
+      new HeadBucketCommand({ Bucket: BUCKET_NAME }),
+      { abortSignal: AbortSignal.timeout(2500) }
+    );
+    return {
+      status: 'active',
+      connected: true,
+      configured: true,
+      message: 'Connected to Amazon S3',
+    };
+  } catch (error) {
+    return {
+      status: 'degraded',
+      connected: false,
+      configured: true,
+      message: error.message,
+    };
   }
 };
 

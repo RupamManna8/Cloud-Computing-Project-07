@@ -7,9 +7,11 @@ import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import mongoose from 'mongoose';
+import sharp from 'sharp';
 
 import { connectDB } from './config/db.js';
 import { BUCKET_NAME, AWS_REGION } from './config/s3.js';
+import { checkS3Health } from './services/s3Service.js';
 import authRoutes from './routes/authRoutes.js';
 import imageRoutes from './routes/imageRoutes.js';
 import { errorHandler } from './middleware/errorHandler.js';
@@ -53,7 +55,7 @@ app.use(express.json({ limit: '25mb' }));
 app.use(express.urlencoded({ extended: true, limit: '25mb' }));
 
 // Health Check Endpoint
-app.get('/api/health', (req, res) => {
+app.get('/api/health', async (req, res) => {
   const dbState = mongoose.connection.readyState;
   const dbStatusMap = {
     0: 'disconnected',
@@ -62,18 +64,37 @@ app.get('/api/health', (req, res) => {
     3: 'disconnecting',
   };
 
+  const s3Health = await checkS3Health();
+  const dbHost = mongoose.connection.host
+    ? `${mongoose.connection.host}${mongoose.connection.port ? `:${mongoose.connection.port}` : ''}`
+    : 'Not connected';
+
   res.status(200).json({
     status: 'ok',
     service: 'PixelForge API',
+    environment: process.env.NODE_ENV || 'development',
     timestamp: new Date().toISOString(),
     database: {
       status: dbStatusMap[dbState] || 'unknown',
       connected: dbState === 1,
+      name: mongoose.connection.name || 'N/A',
+      host: dbHost,
+      odm: `Mongoose ${mongoose.version}`,
     },
     storage: {
       provider: 'Amazon S3',
       bucket: BUCKET_NAME,
       region: AWS_REGION,
+      status: s3Health.status,
+      connected: s3Health.connected,
+      configured: s3Health.configured,
+      message: s3Health.message,
+    },
+    engine: {
+      library: 'Sharp',
+      sharpVersion: sharp.versions?.sharp || '0.33',
+      libvipsVersion: sharp.versions?.vips || null,
+      nodeVersion: process.version,
     },
     uptimeSeconds: Math.floor(process.uptime()),
     nodeVersion: process.version,

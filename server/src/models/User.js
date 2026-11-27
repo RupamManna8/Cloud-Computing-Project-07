@@ -27,6 +27,40 @@ const userSchema = new mongoose.Schema(
       minlength: [6, 'Password must be at least 6 characters'],
       select: false, // Don't return password by default in queries
     },
+    preferences: {
+      defaultFormat: {
+        type: String,
+        enum: ['webp', 'jpeg', 'png'],
+        default: 'webp',
+      },
+      defaultQuality: {
+        type: Number,
+        min: 10,
+        max: 100,
+        default: 80,
+      },
+      defaultFit: {
+        type: String,
+        enum: ['cover', 'contain', 'inside', 'fill'],
+        default: 'cover',
+      },
+      maintainAspectRatio: {
+        type: Boolean,
+        default: true,
+      },
+      presignExpirySeconds: {
+        type: Number,
+        min: 60,
+        max: 3600,
+        default: 300,
+      },
+      storageQuotaMb: {
+        type: Number,
+        min: 10,
+        max: 10240,
+        default: 50,
+      },
+    },
   },
   {
     timestamps: true,
