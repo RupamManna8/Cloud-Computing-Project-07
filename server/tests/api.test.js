@@ -15,8 +15,16 @@ dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
 describe('PixelForge Core Architecture & Engine Tests', () => {
   before(async () => {
-    const mongoUri = process.env.MONGODB_URI || 'mongodb://localhost:27017/pixelforge_test';
-    await mongoose.connect(mongoUri);
+    try {
+      await mongoose.connect(process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/pixelforge_test', {
+        serverSelectionTimeoutMS: 6000,
+      });
+    } catch (err) {
+      // Fallback to local MongoDB instance if cloud SRV DNS is throttled
+      await mongoose.connect('mongodb://127.0.0.1:27017/pixelforge_test', {
+        serverSelectionTimeoutMS: 5000,
+      });
+    }
   });
 
   after(async () => {

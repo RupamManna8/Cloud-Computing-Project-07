@@ -9,6 +9,7 @@ import {
   LogOut,
   Layers,
   HardDrive,
+  Network,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { formatBytes } from '../utils/formatters.js';
@@ -27,6 +28,7 @@ export const Sidebar = ({ mobile = false, onNavigate }) => {
     { label: 'Upload Workspace', path: '/upload', icon: UploadCloud },
     { label: 'Processing Studio', path: '/studio', icon: SlidersHorizontal },
     { label: 'Image History', path: '/history', icon: Images },
+    { label: 'Architecture', path: '/architecture', icon: Network },
     { label: 'Settings', path: '/settings', icon: Settings },
   ];
 

@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import BeforeAfterSlider from '../components/BeforeAfterSlider.jsx';
 import StatBadge from '../components/StatBadge.jsx';
+import ArchitectureDiagram from '../components/ArchitectureDiagram.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
 export const LandingPage = () => {
@@ -43,9 +44,9 @@ export const LandingPage = () => {
             <a href="#workflow" className="hover:text-charcoal transition-colors">
               How It Works
             </a>
-            <a href="#stack" className="hover:text-charcoal transition-colors">
+            <Link to="/architecture" className="hover:text-charcoal transition-colors">
               Architecture
-            </a>
+            </Link>
           </nav>
 
           <div className="flex items-center gap-4">
@@ -301,23 +302,31 @@ export const LandingPage = () => {
       </section>
 
       {/* Architecture Section */}
-      <section id="stack" className="py-16 bg-background">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="p-5 sm:p-8 bg-surface rounded-2xl border border-surface-border flex flex-col md:flex-row md:items-center md:justify-between gap-6 sm:gap-8">
-            <div className="space-y-2 max-w-xl">
-              <h3 className="text-xl font-bold text-charcoal">Modern Full-Stack Cloud Architecture</h3>
-              <p className="text-sm text-muted">
-                Built with React, Node.js, Express, MongoDB (Mongoose), Sharp, and Amazon S3. No
-                simulations, real cloud object storage.
+      <section id="stack" className="py-20 bg-background border-t border-surface-border">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div className="max-w-2xl space-y-2">
+              <span className="text-xs font-mono-tech uppercase tracking-widest text-accent font-semibold block">
+                Cloud Architecture
+              </span>
+              <h2 className="text-3xl font-extrabold tracking-tight text-charcoal">
+                Engineered for High-Throughput Cloud Storage
+              </h2>
+              <p className="text-sm text-muted leading-relaxed">
+                As detailed in our project documentation, PixelForge integrates client-side direct S3 presigned streaming, in-memory Sharp libvips image transformations, and indexed MongoDB persistence.
               </p>
             </div>
             <Link
-              to="/register"
-              className="w-full md:w-auto px-6 py-3 bg-charcoal hover:bg-charcoal-light text-white text-sm font-semibold rounded-lg shrink-0 transition-colors text-center"
+              to="/architecture"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-charcoal hover:bg-charcoal-light text-white text-xs font-bold rounded-lg shadow-sm transition-colors self-start md:self-auto"
             >
-              Launch Studio Workspace
+              <span>View Full Architecture Spec</span>
+              <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
+
+          {/* Embedded Architecture Diagram from README */}
+          <ArchitectureDiagram />
         </div>
       </section>
 
