@@ -13,6 +13,7 @@ import {
   Code,
   Lock,
   ExternalLink,
+  Cloud,
 } from 'lucide-react';
 import ArchitectureDiagram from '../components/ArchitectureDiagram.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
