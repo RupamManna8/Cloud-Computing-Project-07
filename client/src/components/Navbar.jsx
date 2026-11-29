@@ -15,8 +15,6 @@ export const Navbar = ({ onMenuClick }) => {
         return 'Processing Studio';
       case '/history':
         return 'Image History';
-      case '/architecture':
-        return 'System Architecture';
       case '/settings':
         return 'System & Storage Settings';
       default:
