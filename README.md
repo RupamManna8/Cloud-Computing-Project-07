@@ -4,24 +4,40 @@
 
 ---
 
-## 1. System Architecture
+## 1. High-Level Design (HLD) System Architecture
 
-The application demonstrates real cloud object storage via Amazon S3, client-side presigned URL streaming, server-side in-memory Sharp processing pipelines, and NoSQL metadata indexing using MongoDB.
+PixelForge follows an enterprise **3-Tier Cloud Architecture** separating presentation, business compute logic, and persistence layers.
 
 ```mermaid
-flowchart LR
-    Client["React Client (Vite + Tailwind)"] -->|1. Request Presigned URL| API["Express REST API"]
-    API -->|2. Generate Signed v4 URL| S3[("Amazon S3 Bucket")]
+flowchart TD
+    subgraph Tier1["Tier 1 — Presentation Layer"]
+        Client["React SPA (Vite + Tailwind)"]
+    end
+
+    subgraph Tier2["Tier 2 — Application & Processing Layer"]
+        API["Express.js REST API & Auth Gateway"]
+        Sharp["Sharp 0.33 Image Engine (libvips)"]
+        API <-->|In-Memory Buffer| Sharp
+    end
+
+    subgraph Tier3["Tier 3 — Cloud Storage & Persistence Layer"]
+        S3[("Amazon S3 Bucket (Private Object Store)")]
+        Mongo[("MongoDB Cloud Atlas (NoSQL Store)")]
+    end
+
+    Client -->|1. Request Presigned Upload| API
+    API -->|2. Issue Signed v4 URL| Client
     Client -->|3. Direct Binary Upload| S3
-    Client -->|4. Confirm Upload| API
-    API -->|5. Save Metadata| Mongo[("MongoDB (Mongoose)")]
-    Client -->|6. Trigger Processing| API
-    API -->|7. Fetch Original Buffer| S3
-    API -->|8. Sharp libvips Pipeline| Sharp["Sharp 0.33 Engine"]
-    Sharp -->|9. Upload Processed Buffer| S3
-    API -->|10. Store Processed Stats| Mongo
-    Client -->|11. Download via Presigned URL| S3
+    Client -->|4. Trigger Transformation| API
+    API <-->|5. Fetch Original & Put Variant| S3
+    API <-->|6. Sync User & Image Metadata| Mongo
+    Client -->|7. Direct Presigned Download| S3
 ```
+
+### Core Architecture Pipelines
+1. **Direct Cloud Upload**: Browser uploads heavy image binaries directly to S3 via temporary presigned URLs, avoiding API server bottlenecks.
+2. **In-Memory Image Processing**: Backend streams image buffers directly into Sharp (libvips C++ pipeline) for resize, WebP/JPEG quantization in RAM, and writes optimized variants back to S3.
+3. **NoSQL Metadata Persistence**: MongoDB stores authenticated user sessions, image dimensions, formats, and compression metrics.
 
 ---
 

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Layers,
@@ -10,73 +10,70 @@ import {
   Cpu,
   Server,
   Monitor,
-  Code,
-  Lock,
-  ExternalLink,
   Cloud,
+  FileCheck,
+  Zap,
+  ArrowUpRight,
 } from 'lucide-react';
 import ArchitectureDiagram from '../components/ArchitectureDiagram.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
 export const ArchitecturePage = () => {
   const { user } = useAuth();
+  const [activePipeline, setActivePipeline] = useState('upload');
 
-  const techStack = [
+  const pipelines = [
     {
-      domain: 'Frontend Application',
-      technology: 'React 18 + Vite',
-      description: 'Single Page Application written in ES6+ JavaScript, optimized with Vite bundler.',
+      id: 'upload',
+      title: 'Pipeline 1: Secure Direct-to-Cloud Upload',
+      summary:
+        'Client streams raw image bytes directly into Amazon S3 using a time-limited presigned PUT URL. The backend server is never bottlenecked by heavy binary payloads.',
+      steps: [
+        'Client requests an upload ticket from the Express API with file metadata (name, format, size).',
+        'Express API validates file limits (JPEG/PNG/WebP ≤ 20MB) and generates an AWS S3 presigned PUT URL (300s TTL).',
+        'Browser uploads the image binary directly to Amazon S3 via HTTP PUT.',
+        'Client notifies API of completion; Sharp inspects dimensions and saves the Image document in MongoDB.',
+      ],
     },
     {
-      domain: 'Styling & Design System',
-      technology: 'Tailwind CSS',
-      description: 'Editorial photography darkroom aesthetic (#F7F6F2, #20211F, #FF6B35).',
+      id: 'process',
+      title: 'Pipeline 2: In-Memory Cloud Image Transformation',
+      summary:
+        'Sharp processing worker performs in-memory image resizing, format conversion, and quantization directly in RAM without writing temporary files to disk.',
+      steps: [
+        'User configures width, height, aspect ratio lock, format (WebP/PNG/JPEG), and quality slider in Studio.',
+        'Express backend retrieves original image buffer from Amazon S3 into memory.',
+        'Sharp libvips C++ pipeline executes transforms (resize with chosen fit mode, WebP/MozJPEG compression).',
+        'Optimized buffer is uploaded to S3, and ProcessedImage stats (duration, compression %) are stored in MongoDB.',
+      ],
     },
     {
-      domain: 'UI Icons',
-      technology: 'Lucide React',
-      description: 'Lightweight, consistent SVG icons throughout all workspace controls.',
-    },
-    {
-      domain: 'Backend Runtime & API',
-      technology: 'Node.js (v22) + Express.js',
-      description: 'High-throughput REST API utilizing ES Modules, Helmet security, and CORS.',
-    },
-    {
-      domain: 'Image Processing Engine',
-      technology: 'Sharp 0.33',
-      description: 'Libvips C++ bindings executing in-memory resize, WebP/JPEG quantization.',
-    },
-    {
-      domain: 'Database (NoSQL Store)',
-      technology: 'MongoDB + Mongoose 8',
-      description: 'Document database indexing user credentials, original images, and variants.',
-    },
-    {
-      domain: 'Cloud Object Storage',
-      technology: 'Amazon Web Services (S3)',
-      description: 'Private bucket with v4 HMAC-SHA256 presigned upload and download URLs.',
-    },
-    {
-      domain: 'Authentication & Security',
-      technology: 'JWT + bcryptjs',
-      description: 'Password hashing with 10 salt rounds and secure HTTP-only cookies.',
+      id: 'download',
+      title: 'Pipeline 3: Authenticated Retrieval & Presigned Download',
+      summary:
+        'Time-limited signed GET URLs with response-content-disposition ensure users can download their images directly from S3 at maximum bandwidth.',
+      steps: [
+        'User clicks download on either original or processed image.',
+        'API verifies JWT session and resource ownership.',
+        'API generates a signed S3 GET URL with attachment filename headers.',
+        'Browser triggers direct download from Amazon S3 edge storage.',
+      ],
     },
   ];
 
   return (
     <div className="space-y-10 max-w-7xl mx-auto pb-12">
-      {/* Top Banner / Hero */}
+      {/* Header Banner */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-surface-border">
         <div className="space-y-2 max-w-3xl">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent/10 border border-accent/20 text-accent text-xs font-mono-tech uppercase tracking-widest font-semibold">
-            System Architecture & Engineering Specification
+            High Level Design (HLD)
           </div>
           <h2 className="text-3xl font-extrabold tracking-tight text-charcoal">
-            Cloud Object Storage & Image Processing Architecture
+            System Architecture & Engineering Specification
           </h2>
           <p className="text-sm text-muted leading-relaxed">
-            As documented in <code className="px-1.5 py-0.5 bg-surface border border-surface-border rounded font-mono-tech text-charcoal">README.md</code>, PixelForge demonstrates real cloud object storage via Amazon S3, client-side presigned URL streaming, server-side in-memory Sharp processing pipelines, and NoSQL metadata indexing using MongoDB.
+            High-level structural breakdown of <strong>PixelForge</strong>: a 3-tier cloud image upload and processing platform integrating React, Node.js/Express, Sharp, MongoDB Atlas, and Amazon S3.
           </p>
         </div>
 
@@ -85,118 +82,133 @@ export const ArchitecturePage = () => {
             to={user ? '/dashboard' : '/register'}
             className="px-4 py-2.5 bg-accent hover:bg-accent-hover text-white text-xs font-bold rounded-lg shadow-sm transition-colors flex items-center gap-2"
           >
-            <span>{user ? 'Open Dashboard' : 'Try Live Workspace'}</span>
+            <span>{user ? 'Open Dashboard' : 'Launch Workspace'}</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
       </div>
 
-      {/* 1. Interactive Architecture Flowchart */}
-      <div className="space-y-4">
+      {/* 1. 3-Tier High Level Architecture Diagram */}
+      <div className="space-y-3">
         <div>
-          <h3 className="text-xl font-bold text-charcoal">1. High-Level Data Flow</h3>
-          <p className="text-xs text-muted mt-0.5">
-            End-to-end data flow spanning browser client, Express backend, Sharp engine, Amazon S3, and MongoDB.
+          <h3 className="text-xl font-bold text-charcoal">1. Three-Tier System Architecture</h3>
+          <p className="text-xs text-muted">
+            Logical tier division showing presentation, compute/processing, and persistence layers.
           </p>
         </div>
 
         <ArchitectureDiagram />
       </div>
 
-      {/* 2. Technology Stack Matrix Table */}
+      {/* 2. Core High Level Workflows (Pipelines) */}
       <div className="space-y-4">
         <div>
-          <h3 className="text-xl font-bold text-charcoal">2. Technology Stack Matrix</h3>
-          <p className="text-xs text-muted mt-0.5">
-            Complete architectural mapping of libraries, runtimes, and cloud services.
+          <h3 className="text-xl font-bold text-charcoal">2. Core Architectural Pipelines</h3>
+          <p className="text-xs text-muted">
+            Detailed breakdown of the three primary data flow lifecycles within the system.
           </p>
         </div>
 
-        <div className="bg-white rounded-2xl border border-surface-border overflow-hidden shadow-card">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="border-b border-surface-border bg-surface text-[11px] font-mono-tech uppercase text-muted">
-                <th className="py-3.5 px-6">Domain</th>
-                <th className="py-3.5 px-6">Technology</th>
-                <th className="py-3.5 px-6">Role & Implementation</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-surface-border text-xs">
-              {techStack.map((item, idx) => (
-                <tr key={idx} className="hover:bg-surface/50 transition-colors">
-                  <td className="py-3.5 px-6 font-semibold text-charcoal">
-                    {item.domain}
-                  </td>
-                  <td className="py-3.5 px-6 font-mono-tech text-accent font-bold">
-                    {item.technology}
-                  </td>
-                  <td className="py-3.5 px-6 text-muted leading-relaxed">
-                    {item.description}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="bg-white rounded-2xl border border-surface-border p-6 shadow-card space-y-6">
+          {/* Pipeline Switcher Tabs */}
+          <div className="flex flex-wrap gap-2 pb-4 border-b border-surface-border">
+            {pipelines.map((p) => (
+              <button
+                key={p.id}
+                onClick={() => setActivePipeline(p.id)}
+                className={`px-4 py-2 rounded-lg text-xs font-semibold transition-all ${
+                  activePipeline === p.id
+                    ? 'bg-charcoal text-white shadow-sm'
+                    : 'bg-surface text-charcoal hover:bg-surface-border'
+                }`}
+              >
+                {p.title.split(':')[0]}
+              </button>
+            ))}
+          </div>
+
+          {/* Active Pipeline Card */}
+          {(() => {
+            const current = pipelines.find((p) => p.id === activePipeline);
+            return (
+              <div className="space-y-4">
+                <div>
+                  <h4 className="text-base font-bold text-charcoal">{current.title}</h4>
+                  <p className="text-xs text-muted mt-1 leading-relaxed">{current.summary}</p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-3 pt-2">
+                  {current.steps.map((st, i) => (
+                    <div
+                      key={i}
+                      className="p-4 bg-surface rounded-xl border border-surface-border space-y-2 relative"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="w-6 h-6 rounded-full bg-accent text-white font-mono-tech text-xs font-bold flex items-center justify-center">
+                          {i + 1}
+                        </span>
+                        <span className="text-[10px] font-mono-tech text-muted uppercase">
+                          Step 0{i + 1}
+                        </span>
+                      </div>
+                      <p className="text-xs text-charcoal leading-relaxed">{st}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            );
+          })()}
         </div>
       </div>
 
-      {/* 3. Deep Dive Architectural Pillars */}
+      {/* 3. Technology Stack Reference */}
       <div className="space-y-4">
         <div>
-          <h3 className="text-xl font-bold text-charcoal">3. Deep Dive Engineering Pillars</h3>
-          <p className="text-xs text-muted mt-0.5">
-            Key cloud architectural decisions that ensure security, scalability, and performance.
+          <h3 className="text-xl font-bold text-charcoal">3. Technology Stack Mapping</h3>
+          <p className="text-xs text-muted">
+            High-level distribution of responsibilities across technology domains.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {/* Pillar 1: Presigned Streaming */}
-          <div className="bg-white rounded-2xl border border-surface-border p-6 shadow-card space-y-3">
-            <div className="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
-              <Cloud className="w-5 h-5" />
-            </div>
-            <h4 className="text-base font-bold text-charcoal">
-              Direct-to-S3 Presigned Streaming
-            </h4>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="p-5 bg-white rounded-xl border border-surface-border shadow-card space-y-2">
+            <span className="text-[10px] font-mono-tech text-accent uppercase font-bold">
+              Presentation
+            </span>
+            <h4 className="text-sm font-bold text-charcoal">React 18 + Vite</h4>
             <p className="text-xs text-muted leading-relaxed">
-              Files are streamed directly from the browser to Amazon S3 via time-limited (300s TTL) presigned PUT URLs generated using AWS SDK v3. Secret credentials never leave the backend, and heavy file streams bypass the API server entirely.
+              Tailwind CSS, Lucide icons, Framer Motion, and responsive Studio Canvas.
             </p>
-            <div className="pt-2 font-mono-tech text-[10px] text-muted space-y-1">
-              <div><code>users/&#123;id&#125;/originals/&#123;imageId&#125;/&#123;file&#125;</code></div>
-              <div><code>users/&#123;id&#125;/processed/&#123;imageId&#125;/&#123;file&#125;</code></div>
-            </div>
           </div>
 
-          {/* Pillar 2: Sharp In-Memory Pipeline */}
-          <div className="bg-white rounded-2xl border border-surface-border p-6 shadow-card space-y-3">
-            <div className="w-10 h-10 rounded-lg bg-accent/10 text-accent flex items-center justify-center">
-              <Cpu className="w-5 h-5" />
-            </div>
-            <h4 className="text-base font-bold text-charcoal">
-              High-Speed Sharp Libvips Engine
-            </h4>
+          <div className="p-5 bg-white rounded-xl border border-surface-border shadow-card space-y-2">
+            <span className="text-[10px] font-mono-tech text-accent uppercase font-bold">
+              API & Gateway
+            </span>
+            <h4 className="text-sm font-bold text-charcoal">Express.js (Node 22)</h4>
             <p className="text-xs text-muted leading-relaxed">
-              When processing is requested, the original image buffer is retrieved from S3 and passed through native C++ libvips. Sharp executes resizing, aspect ratio locks, format conversion, and quantization entirely in RAM before streaming the result back to S3.
+              JWT authentication, secure cookies, S3 presigning service, and input validation.
             </p>
-            <div className="pt-2 font-mono-tech text-[10px] text-muted">
-              <div>Formula: <code className="text-accent">((Original - Processed) / Original) * 100</code></div>
-            </div>
           </div>
 
-          {/* Pillar 3: MongoDB Document Modeling */}
-          <div className="bg-white rounded-2xl border border-surface-border p-6 shadow-card space-y-3">
-            <div className="w-10 h-10 rounded-lg bg-surface text-charcoal flex items-center justify-center border border-surface-border">
-              <Database className="w-5 h-5 text-emerald-600" />
-            </div>
-            <h4 className="text-base font-bold text-charcoal">
-              NoSQL Mongoose Schema Design
-            </h4>
+          <div className="p-5 bg-white rounded-xl border border-surface-border shadow-card space-y-2">
+            <span className="text-[10px] font-mono-tech text-accent uppercase font-bold">
+              Image Processing
+            </span>
+            <h4 className="text-sm font-bold text-charcoal">Sharp 0.33 Engine</h4>
             <p className="text-xs text-muted leading-relaxed">
-              Metadata is structured into three collections: <strong>users</strong>, <strong>images</strong>, and <strong>processedimages</strong> with compound indexing on <code>&#123; userId: 1, createdAt: -1 &#125;</code>. Deleting an image executes cascading removal of all S3 objects and variant records.
+              C++ libvips bindings executing in-memory resize, MozJPEG, and WebP compression.
             </p>
-            <div className="pt-2 font-mono-tech text-[10px] text-muted">
-              <div>Cascading S3 object & record purge enabled</div>
-            </div>
+          </div>
+
+          <div className="p-5 bg-white rounded-xl border border-surface-border shadow-card space-y-2">
+            <span className="text-[10px] font-mono-tech text-accent uppercase font-bold">
+              Cloud Persistence
+            </span>
+            <h4 className="text-sm font-bold text-charcoal">AWS S3 + MongoDB</h4>
+            <p className="text-xs text-muted leading-relaxed">
+              Private S3 bucket (project-o7) for objects, and MongoDB Atlas for indexed metadata.
+            </p>
           </div>
         </div>
       </div>
