@@ -8,6 +8,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import mongoose from 'mongoose';
 import sharp from 'sharp';
+import dns from 'dns';
 
 import { connectDB } from './config/db.js';
 import { BUCKET_NAME, AWS_REGION } from './config/s3.js';
@@ -15,7 +16,6 @@ import { checkS3Health } from './services/s3Service.js';
 import authRoutes from './routes/authRoutes.js';
 import imageRoutes from './routes/imageRoutes.js';
 import { errorHandler } from './middleware/errorHandler.js';
-import dns from 'dns';
 
 try {
   dns.setDefaultResultOrder('ipv4first');
@@ -36,46 +36,37 @@ const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173';
 // Connect Database
 connectDB();
 
-// Security & Utility Middleware
-app.use(
-  helmet({
-    crossOriginResourcePolicy: { policy: 'cross-origin' },
-    crossOriginOpenerPolicy: false,
-    crossOriginEmbedderPolicy: false,
-  })
-);
-
-// Comprehensive Cross-Origin Resource Sharing (CORS) Configuration
+// 1. CORS Configuration (MUST BE APPLIED BEFORE HELMET & ALL ROUTES)
 const allowedOrigins = [
-  CLIENT_URL,
+  CLIENT_URL?.replace(/\/$/, ''),
   'http://localhost:5173',
   'http://127.0.0.1:5173',
   'http://localhost:3000',
   'http://127.0.0.1:3000',
-  'http://localhost:4173',
-  'http://127.0.0.1:4173',
-  'http://localhost:80',
-  'http://127.0.0.1:80',
+  'https://cloud-computing-project-07.vercel.app',
 ].filter(Boolean);
 
 const corsOptions = {
   origin: (origin, callback) => {
-    // Allow requests with no origin (e.g. mobile apps, curl, Postman, server-to-server)
+    // Allow non-browser requests (e.g. mobile apps, curl, Postman, server-to-server)
     if (!origin) return callback(null, true);
 
-    // Match exact allowed origins, local network origins, or allow in development
+    const cleanOrigin = origin.replace(/\/$/, '');
+
+    // Allow known origins, any vercel preview deployment, or any localhost
     if (
-      allowedOrigins.includes(origin) ||
-      process.env.NODE_ENV !== 'production' ||
-      /^http:\/\/localhost(:\d+)?$/.test(origin) ||
-      /^http:\/\/127\.0\.0\.1(:\d+)?$/.test(origin) ||
-      /^http:\/\/192\.168\.\d+\.\d+(:\d+)?$/.test(origin) ||
-      /^http:\/\/10\.\d+\.\d+\.\d+(:\d+)?$/.test(origin)
+      allowedOrigins.includes(cleanOrigin) ||
+      /\.vercel\.app$/.test(cleanOrigin) ||
+      /^http:\/\/localhost(:\d+)?$/.test(cleanOrigin) ||
+      /^http:\/\/127\.0\.0\.1(:\d+)?$/.test(cleanOrigin) ||
+      /^http:\/\/192\.168\.\d+\.\d+(:\d+)?$/.test(cleanOrigin) ||
+      /^http:\/\/10\.\d+\.\d+\.\d+(:\d+)?$/.test(cleanOrigin) ||
+      process.env.NODE_ENV !== 'production'
     ) {
       return callback(null, true);
     }
 
-    // Default permissive return for browser client
+    // Dynamic fallback so valid client requests are never rejected by CORS
     return callback(null, true);
   },
   credentials: true,
@@ -97,6 +88,15 @@ const corsOptions = {
 
 app.use(cors(corsOptions));
 app.options('*', cors(corsOptions));
+
+// 2. Helmet - Relaxed for cross-origin APIs & image rendering
+app.use(
+  helmet({
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
+    crossOriginOpenerPolicy: false,
+    crossOriginEmbedderPolicy: false,
+  })
+);
 
 app.use(morgan('dev'));
 app.use(cookieParser());
