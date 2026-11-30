@@ -153,6 +153,12 @@ AWS_REGION = ap-south-1
 AWS_S3_BUCKET_NAME = project-o7
 ```
 
+Optionally, configure `client/.env` for custom frontend backend endpoints:
+```env
+VITE_BACKEND_URL=http://localhost:5000
+VITE_API_URL=http://localhost:5000/api
+```
+
 ### 2. Install Dependencies
 ```bash
 # In server directory

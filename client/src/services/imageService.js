@@ -1,4 +1,4 @@
-import api from './api.js';
+import api, { API_BASE_URL } from './api.js';
 import axios from 'axios';
 
 export const presignUpload = async ({ filename, format, size }) => {
@@ -24,7 +24,7 @@ export const uploadFileToS3 = async (uploadUrl, file, isDirectS3, key, onProgres
       return { success: true };
     } else {
       // Direct stream upload via backend API fallback
-      const directUrl = `/api/images/direct-upload?key=${encodeURIComponent(key)}`;
+      const directUrl = `${API_BASE_URL}/images/direct-upload?key=${encodeURIComponent(key)}`;
       await axios.put(directUrl, file, {
         headers: {
           'Content-Type': file.type,
@@ -41,7 +41,7 @@ export const uploadFileToS3 = async (uploadUrl, file, isDirectS3, key, onProgres
   } catch (error) {
     // If S3 direct upload fails due to CORS or IAM, seamlessly retry via backend direct-upload
     console.warn('Direct S3 upload had an issue; attempting server-side stream fallback:', error.message);
-    const fallbackUrl = `/api/images/direct-upload?key=${encodeURIComponent(key)}`;
+    const fallbackUrl = `${API_BASE_URL}/images/direct-upload?key=${encodeURIComponent(key)}`;
     await axios.put(fallbackUrl, file, {
       headers: {
         'Content-Type': file.type,

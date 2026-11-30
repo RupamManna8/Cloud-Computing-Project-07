@@ -23,6 +23,7 @@ import BeforeAfterSlider from '../components/BeforeAfterSlider.jsx';
 import StatBadge from '../components/StatBadge.jsx';
 import { formatBytes, formatCompression } from '../utils/formatters.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import { API_BASE_URL } from '../services/api.js';
 
 export const ProcessingStudio = () => {
   const [searchParams] = useSearchParams();
@@ -343,7 +344,7 @@ export const ProcessingStudio = () => {
             {processedResult && (
               <div className="mt-3 flex items-center justify-end">
                 <a
-                  href={processedResult.downloadUrl || `/api/images/processed/${processedResult._id}/download`}
+                  href={processedResult.downloadUrl || `${API_BASE_URL}/images/processed/${processedResult._id}/download`}
                   download
                   className="px-4 py-2 bg-charcoal hover:bg-charcoal-light text-white text-xs font-bold rounded-lg shadow-sm transition-colors inline-flex items-center gap-2"
                 >

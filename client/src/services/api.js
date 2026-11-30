@@ -1,7 +1,10 @@
 import axios from 'axios';
 
+export const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
+export const API_BASE_URL = import.meta.env.VITE_API_URL || (BACKEND_URL ? `${BACKEND_URL.replace(/\/$/, '')}/api` : '/api');
+
 const api = axios.create({
-  baseURL: '/api',
+  baseURL: API_BASE_URL,
   withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
@@ -36,4 +39,3 @@ api.interceptors.response.use(
 );
 
 export default api;
-
