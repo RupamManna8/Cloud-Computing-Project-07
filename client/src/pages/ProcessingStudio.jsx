@@ -21,6 +21,7 @@ import {
 } from '../services/imageService.js';
 import BeforeAfterSlider from '../components/BeforeAfterSlider.jsx';
 import StatBadge from '../components/StatBadge.jsx';
+import LoadingState from '../components/LoadingState.jsx';
 import { formatBytes, formatCompression } from '../utils/formatters.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { API_BASE_URL } from '../services/api.js';
@@ -34,6 +35,8 @@ export const ProcessingStudio = () => {
   const [images, setImages] = useState([]);
   const [selectedImage, setSelectedImage] = useState(null);
   const [loadingImages, setLoadingImages] = useState(true);
+  const [libraryError, setLibraryError] = useState('');
+  const [libraryRetry, setLibraryRetry] = useState(0);
 
   // Studio Controls State (initialized from user's saved settings)
   const [width, setWidth] = useState('');
@@ -54,6 +57,8 @@ export const ProcessingStudio = () => {
   // 1. Fetch available images from user library
   useEffect(() => {
     const loadLibrary = async () => {
+      setLoadingImages(true);
+      setLibraryError('');
       try {
         const imageList = await fetchImages();
         setImages(imageList);
@@ -72,13 +77,14 @@ export const ProcessingStudio = () => {
         }
       } catch (err) {
         console.error('Error fetching image library:', err);
+        setLibraryError('Unable to load your image library.');
       } finally {
         setLoadingImages(false);
       }
     };
 
     loadLibrary();
-  }, [searchParams]);
+  }, [searchParams, libraryRetry]);
 
   const handleSelectImage = async (img) => {
     setSelectedImage(img);
@@ -173,12 +179,21 @@ export const ProcessingStudio = () => {
   }, [width, height, maintainAspectRatio, fit, format, quality, selectedImage]);
 
   if (loadingImages) {
+    return <LoadingState label="Loading studio assets..." />;
+  }
+
+  if (libraryError) {
     return (
-      <div className="py-20 text-center">
-        <div className="w-8 h-8 border-2 border-accent border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-        <p className="text-xs font-mono-tech uppercase text-muted tracking-widest">
-          Loading Studio Assets...
-        </p>
+      <div className="py-12 text-center space-y-3" role="alert">
+        <AlertCircle className="w-8 h-8 mx-auto text-red-600" />
+        <p className="text-sm text-red-700">{libraryError}</p>
+        <button
+          type="button"
+          onClick={() => setLibraryRetry((attempt) => attempt + 1)}
+          className="px-4 py-2 bg-white border border-surface-border text-charcoal text-xs font-semibold rounded-lg hover:border-charcoal transition-colors"
+        >
+          Try Again
+        </button>
       </div>
     );
   }

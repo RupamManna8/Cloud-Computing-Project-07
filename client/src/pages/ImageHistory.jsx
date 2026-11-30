@@ -20,6 +20,7 @@ import {
 } from '../services/imageService.js';
 import { formatBytes, formatDate } from '../utils/formatters.js';
 import EmptyState from '../components/EmptyState.jsx';
+import LoadingState from '../components/LoadingState.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
 export const ImageHistory = () => {
@@ -36,6 +37,7 @@ export const ImageHistory = () => {
 
   const loadImages = async () => {
     setLoading(true);
+    setError('');
     try {
       const data = await fetchImages({ search, format: formatFilter });
       setImages(data);
@@ -157,11 +159,21 @@ export const ImageHistory = () => {
       </div>
 
       {loading ? (
-        <div className="py-20 text-center">
-          <div className="w-8 h-8 border-2 border-accent border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-          <p className="text-xs font-mono-tech uppercase text-muted tracking-widest">
-            Loading Images...
-          </p>
+        <LoadingState label="Loading images..." />
+      ) : error ? (
+        <div
+          className="py-12 text-center space-y-3"
+          role="alert"
+        >
+          <AlertCircle className="w-8 h-8 mx-auto text-red-600" />
+          <p className="text-sm text-red-700">{error}</p>
+          <button
+            type="button"
+            onClick={loadImages}
+            className="px-4 py-2 bg-white border border-surface-border text-charcoal text-xs font-semibold rounded-lg hover:border-charcoal transition-colors"
+          >
+            Try Again
+          </button>
         </div>
       ) : images.length === 0 ? (
         <EmptyState

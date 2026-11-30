@@ -17,6 +17,7 @@ import {
 import { useAuth } from '../context/AuthContext.jsx';
 import api from '../services/api.js';
 import { formatDate } from '../utils/formatters.js';
+import LoadingState from '../components/LoadingState.jsx';
 
 const StatusBanner = ({ feedback }) => {
   if (!feedback?.message) return null;
@@ -69,7 +70,7 @@ export const Settings = () => {
 
   // Infrastructure health state
   const [health, setHealth] = useState(null);
-  const [checkingHealth, setCheckingHealth] = useState(false);
+  const [checkingHealth, setCheckingHealth] = useState(true);
   const [healthError, setHealthError] = useState('');
 
   useEffect(() => {
@@ -225,7 +226,6 @@ export const Settings = () => {
               className="w-full px-3.5 py-2.5 bg-surface rounded-xl border border-surface-border focus:border-accent focus:bg-white outline-none text-sm font-medium text-charcoal transition-colors"
             />
           </div>
-
           <div>
             <label
               htmlFor="settings-email"
@@ -412,7 +412,11 @@ export const Settings = () => {
           <StatusBanner feedback={{ type: 'error', message: healthError }} />
         )}
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {checkingHealth && !health ? (
+          <LoadingState label="Checking cloud services..." className="py-8 text-center" />
+        ) : (
+          <>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* S3 Box */}
           <div className="p-4 bg-surface rounded-xl border border-surface-border space-y-3">
             <div className="flex items-center justify-between">
@@ -484,32 +488,34 @@ export const Settings = () => {
               </div>
             </div>
           </div>
-        </div>
-
-        {/* Engine Specs */}
-        <div className="p-4 bg-surface rounded-xl border border-surface-border space-y-2">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span className="font-bold text-charcoal flex items-center gap-2">
-              <Cpu className="w-4 h-4 text-accent" /> Image Processing Engine
-            </span>
-            <div className="flex items-center gap-3 font-mono-tech text-muted text-[11px]">
-              <span>Sharp {health?.engine?.sharpVersion || '—'}</span>
-              <span>Node {health?.engine?.nodeVersion || health?.nodeVersion || '—'}</span>
-              {typeof health?.uptimeSeconds === 'number' && (
-                <span>Uptime {health.uptimeSeconds}s</span>
-              )}
             </div>
-          </div>
-          <p className="text-xs text-muted leading-relaxed">
-            Powered by high-throughput native libvips
-            {health?.engine?.libvipsVersion ? ` (${health.engine.libvipsVersion})` : ''} executing
-            in-memory buffer transformations with MozJPEG and WebP quantization in{' '}
-            <span className="font-mono-tech text-charcoal">
-              {health?.environment || 'development'}
-            </span>{' '}
-            mode.
-          </p>
-        </div>
+
+            {/* Engine Specs */}
+            <div className="p-4 bg-surface rounded-xl border border-surface-border space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="font-bold text-charcoal flex items-center gap-2">
+                  <Cpu className="w-4 h-4 text-accent" /> Image Processing Engine
+                </span>
+                <div className="flex items-center gap-3 font-mono-tech text-muted text-[11px]">
+                  <span>Sharp {health?.engine?.sharpVersion || '—'}</span>
+                  <span>Node {health?.engine?.nodeVersion || health?.nodeVersion || '—'}</span>
+                  {typeof health?.uptimeSeconds === 'number' && (
+                    <span>Uptime {health.uptimeSeconds}s</span>
+                  )}
+                </div>
+              </div>
+              <p className="text-xs text-muted leading-relaxed">
+                Powered by high-throughput native libvips
+                {health?.engine?.libvipsVersion ? ` (${health.engine.libvipsVersion})` : ''} executing
+                in-memory buffer transformations with MozJPEG and WebP quantization in{' '}
+                <span className="font-mono-tech text-charcoal">
+                  {health?.environment || 'development'}
+                </span>{' '}
+                mode.
+              </p>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );
